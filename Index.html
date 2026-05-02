@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Sona ❤️</title>
+
+<style>
+* { box-sizing: border-box; }
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  overflow:hidden;
+  user-select:none;
+  background:#000;
+}
+
+/* LOADING */
+#loader{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg, rgba(255,192,203,0.95), rgba(255,105,180,0.9));
+  display:flex;align-items:center;justify-content:center;
+  z-index:10000;font-size:24px;font-weight:900;color:#ff1493;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+
+/* BACKGROUND */
+.bg{
+  position:fixed;width:100%;height:100%;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  grid-auto-rows:33.33vh;gap:2px;z-index:-2;
+}
+.bg img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(0.85);transition:0.4s;
+  loading:lazy;
+}
+
+.overlay{
+  position:fixed;width:100%;height:100%;
+  background:rgba(0,0,0,0.45);z-index:-1;
+}
+
+/* TITLE */
+.title{
+  text-align:center;margin-top:20px;padding:10px;
+}
+.title-box{
+  background:linear-gradient(135deg, rgba(255,192,203,0.35), rgba(255,105,180,0.25));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  padding:30px 40px;border-radius:30px;
+  border:2px solid rgba(255,255,255,0.4);
+  box-shadow:0 20px 50px rgba(0,0,0,0.7);
+  margin:0 auto;max-width:90%;position:relative;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0px);}50%{transform:translateY(-10px);}}
+
+.title h1{
+  font-size:clamp(28px,5vw,36px);font-weight:900;margin:0;
+  color:#fff;text-shadow:0 4px 20px rgba(0,0,0,0.5);
+  background:linear-gradient(45deg,#ff2e63,#ff7aa2,#ffc1cc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* CAKE */
+.cake{text-align:center;margin:25px 0;}
+.cake img{
+  width:clamp(140px,25vw,180px);border-radius:25px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+  transition:0.3s;animation:bounce 3s infinite;
+}
+@keyframes bounce{0%,20%,50%,80%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}60%{transform:translateY(-5px);}}
+
+/* NOTES */
+.note{
+  position:absolute;width:130px;padding:16px;
+  background:linear-gradient(145deg,#f8e8c8,#e8d5b5);
+  border-radius:15px;box-shadow:6px 12px 25px rgba(0,0,0,0.6);
+  font-size:13px;font-family:'Brush Script MT', cursive;font-weight:600;
+  color:#8b4513;text-shadow:1px 1px 2px rgba(255,255,255,0.8);
+  animation:noteFloat 4s ease-in-out infinite;
+}
+@keyframes noteFloat{0%,100%{transform:translateY(0) rotate(var(--rotate));}50%{transform:translateY(-8px) rotate(var(--rotate));}}
+
+.note1{top:110px;left:15px;--rotate:-12deg;}
+.note2{top:220px;right:15px;--rotate:10deg;}
+.note3{bottom:150px;left:20px;--rotate:-8deg;}
+.note4{bottom:90px;right:20px;--rotate:8deg;}
+
+/* BUTTONS */
+.buttons{text-align:center;padding:25px 20px 90px;}
+.btn{
+  display:inline-block;width:30%;margin:10px 1.5%;padding:18px 12px;
+  border:none;border-radius:30px;font-size:16px;font-weight:700;
+  background:linear-gradient(45deg,#ff4d6d,#ff85a2,#ffb3d1);
+  color:white;cursor:pointer;transition:0.3s;
+  box-shadow:0 8px 25px rgba(255,77,109,0.5);
+  min-height:65px;position:relative;overflow:hidden;
+}
+.btn::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+  transition:0.5s;transform:skewX(-25deg);
+}
+.btn:hover::before{left:100%;}
+.btn:hover{transform:scale(1.08) translateY(-3px);box-shadow:0 12px 35px rgba(255,77,109,0.7);}
+.btn:active{transform:scale(0.98);}
+
+/* POPUP */
+.popup{
+  display:none;position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.7);
+  width:90%;max-width:420px;padding:35px 30px;
+  background:linear-gradient(135deg, #ffd89b, #f7d794, #19547b, #ecd6a8);
+  border-radius:25px;box-shadow:0 35px 80px rgba(0,0,0,0.95);
+  font-family:'Georgia', cursive;font-size:17px;text-align:center;
+  z-index:9999;opacity:0;transition:0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+  border:3px solid rgba(255,255,255,0.3);
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+}
+.popup.show{
+  opacity:1;transform:translate(-50%,-50%) scale(1);
+}
+.popup h2{font-size:24px;margin:0 0 20px;color:#d63031;font-weight:900;}
+.popup p{margin:12px 0;line-height:1.6;color:#2d3436;}
+
+/* MUSIC */
+.music-control{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);}
+.music-btn{
+  width:75px;height:75px;border-radius:50%;border:none;
+  background:linear-gradient(45deg,#ff69b4,#ff1493,#ff69b4);
+  color:white;font-size:28px;cursor:pointer;transition:0.3s;
+  box-shadow:0 10px 30px rgba(255,105,180,0.6);
+}
+.music-btn:hover{transform:scale(1.1) rotate(10deg);}
+.status{
+  position:fixed;top:15px;right:15px;
+  background:linear-gradient(45deg,#00b894,#00cec9);
+  color:white;padding:10px 18px;border-radius:25px;
+  font-weight:600;display:none;font-size:14px;
+  box-shadow:0 5px 20px rgba(0,184,148,0.4);
+  animation:statusSlide 0.5s ease-out;
+}
+@keyframes statusSlide{from{transform:translateX(100%);opacity:0;}}
+
+/* ACTIVE STATE */
+body.active .bg img{filter:brightness(0.25) blur(10px);}
+body.active .overlay{background:rgba(0,0,0,0.85);}
+body.active .cake img{filter:brightness(0.4);}
+
+/* RESPONSIVE */
+@media (max-width:480px){
+  .btn{width:48%;margin:6px 1%;}
+  .note{width:110px;padding:12px;font-size:12px;}
+}
+</style>
+</head>
+
+<body>
+<div id="loader">Loading birthday magic... ✨</div>
+
+<div class="bg">
+  <img src="https://i.ibb.co/JRD9H47F/img4.jpg" alt="bg1">
+  <img src="https://i.ibb.co/5XWQW06q/img5.jpg" alt="bg2">
+  <img src="https://i.ibb.co/zhbmFdq7/IMG-20240713-WA0034.jpg" alt="bg3">
+  <img src="https://i.ibb.co/JwK85mSC/IMG-20231013-WA0027.jpg" alt="bg4">
+  <img src="https://i.ibb.co/21Nwkxq1/Snapchat-916277613.jpg" alt="bg5">
+  <img src="https://i.ibb.co/sk54MTJ/img6.jpg" alt="bg6">
+  <img src="https://i.ibb.co/sJNZjH4p/Snapchat-1240481605.jpg" alt="bg7">
+  <img src="https://i.ibb.co/wkrwfPY/Snapchat-1463634489.jpg" alt="bg8">
+  <img src="https://i.ibb.co/JR0tHypR/IMG-20260327-180445091-HDR.jpg" alt="bg9">
+  <img src="https://i.ibb.co/tpJgckvp/Snapchat-612359214.jpg" alt="bg10">
+  <img src="https://i.ibb.co/gs8kJ5N/img1.jpg" alt="bg11">
+  <img src="https://i.ibb.co/kg7QgRkd/img2.jpg" alt="bg12">
+  <img src="https://i.ibb.co/My9Zmmbp/img3.jpg" alt="bg13">
+</div>
+
+<div class="overlay"></div>
+
+<div class="title">
+  <div class="title-box">
+    <h1>Happy Birthday <br><span>Sona ❤️</span></h1>
+  </div>
+</div>
+
+<div class="note note1">You made my life beautiful ❤️</div>
+<div class="note note2">Momo queen 😂❤️</div>
+<div class="note note3">4 saal baad wala moment ❤️</div>
+<div class="note note4">Your smile = fav ❤️</div>
+
+<div class="cake">
+  <img src="https://i.ibb.co/p6vW7qFL/images-2-5.jpg" alt="Birthday Cake" loading="lazy">
+</div>
+
+<div class="buttons">
+  <button class="btn" onclick="wish()" aria-label="Make a Wish">🎂 Make a Wish</button>
+  <button class="btn" onclick="love()" aria-label="Love Note">💌 Love Note</button>
+  <button class="btn" onclick="surprise()" aria-label="Surprise">🎁 Surprise</button>
+</div>
+
+<div class="music-control">
+  <button class="music-btn" id="musicToggle" onclick="toggleMusic()" aria-label="Toggle Music">▶️</button>
+</div>
+
+<div id="status" class="status">🎵 MUSIC ON</div>
+<div id="popup" class="popup"></div>
+
+<script>
+let audioContext, musicOn = false, interval;
+
+function initLoader() {
+  setTimeout(() => {
+    document.getElementById('loader').style.display = 'none';
+  }, 2000);
+}
+
+function initAudio() {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playNote(frequency, duration) {
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = frequency;
+  gainNode.gain.setValueAtTime(0.25, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+  
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function playHappyBirthday() {
+  const notes = [392, 392, 440, 392, 523, 494, 392, 392, 440, 392, 587, 523];
+  notes.forEach((freq, index) => {
+    setTimeout(() => playNote(freq, 0.45), index * 550);
+  });
+}
+
+function toggleMusic() {
+  initAudio();
+  musicOn = !musicOn;
+  const btn = document.getElementById("musicToggle");
+  const status = document.getElementById("status");
+
+  if (musicOn) {
+    btn.textContent = "⏸️";
+    btn.setAttribute('aria-label', 'Pause Music');
+    status.style.display = "block";
+    status.textContent = "🎵 MUSIC ON";
+    playHappyBirthday();
+    interval = setInterval(playHappyBirthday, 8000);
+  } else {
+    btn.textContent = "▶️";
+    btn.setAttribute('aria-label', 'Play Music');
+    status.style.display = "none";
+    clearInterval(interval);
+  }
+}
+
+function showPopup(text) {
+  playNote(659, 0.4);
+  const popup = document.getElementById("popup");
+  popup.innerHTML = text;
+  popup.style.display = "block";
+  document.body.classList.add("active");
+  setTimeout(() => popup.classList.add("show"), 20);
+}
+
+function closePopup() {
+  const popup = document.getElementById("popup");
+  popup.classList.remove("show");
+  setTimeout(() => {
+    popup.style.display = "none";
+    document.body.classList.remove("active");
+  }, 250);
+}
+
+// Click outside to close
+document.addEventListener("click", (e) => {
+  const popup = document.getElementById("popup");
+  if (popup.classList.contains("show") && 
+      !popup.contains(e.target) && 
+      !e.target.classList.contains("btn")) {
+    closePopup();
+  }
+});
+
+function wish() {
+  showPopup(`
+    <h2>✨ MAKE A WISH ✨</h2>
+    <p>Happy Birthday Sona ❤️<br>
+    Close your eyes, make a wish,<br>
+    and blow out your candles! 🎂</p>
+  `);
+}
+
+function love() {
+  showPopup(`
+    <h2>💌 Love Note for Sona ❤️</h2>
+    <p>Tu meri life ka sabse special part hai ❤️</p>
+    <p>4 saal baad jab tu mujhse milne aayi 💖</p>
+    <p>meri momo queen 😂🥟❤️</p>
+    <p>Tu meri happiness hai ❤️</p>
+    <p><strong>I love you forever ❤️</strong></p>
+  `);
+}
+
+function surprise() {
+  showPopup(`
+    <h2>🎁 BIG SURPRISE 🎉</h2>
+    <p>Tum sirf meri girlfriend nahi,<br>
+    tum meri habit ban chuki ho ❤️</p>
+    <p>Tumhare bina sab kuch adhoora lagta hai 💔</p>
+    <p>Aur sach bolu...<br>
+    <strong>main future bhi tumhare saath hi dekh raha hu 💍✨</strong></p>
+    <p>I love you forever ❤️🥺</p>
+    <p><small>Thank you for being YOU 🥰</small></p>
+  `);
+}
+
+// Initialize
+window.addEventListener('load', initLoader);
+</script>
+
+</body>
+</html>
